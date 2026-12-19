@@ -116,6 +116,7 @@
         <input type="hidden" name="from_name" value="KeySwitch Pro">
         <input type="hidden" name="subject" value="KeySwitch Pro feedback">
         <input type="hidden" name="version" value="">
+        <input type="hidden" name="redirect" value="https://web3forms.com/success">
         <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
 
         <div class="field">
@@ -146,7 +147,7 @@
           <textarea id="message" name="message" maxlength="4000" rows="5" required aria-describedby="privacy"></textarea>
         </div>
 
-        <p class="privacy" id="privacy" data-text="privacy">ชื่อ อีเมล และข้อมูลในฟอร์มจะส่งผ่าน Web3Forms เมื่อกดส่ง กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง</p>
+        <p class="privacy" id="privacy" data-text="privacy">เมื่อกดส่ง เบราว์เซอร์จะเปิด Web3Forms เพื่อส่งชื่อ อีเมล และข้อความ กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง</p>
         <button class="submit" type="submit" id="send" data-text="send">ส่งข้อความ</button>
         <p class="status" id="status" role="status" aria-live="polite"></p>
       </form>
@@ -168,14 +169,9 @@
           name: "ชื่อ",
           email: "อีเมลสำหรับติดต่อกลับ",
           message: "ข้อความ",
-          privacy: "ชื่อ อีเมล และข้อมูลในฟอร์มจะส่งผ่าน Web3Forms เมื่อกดส่ง กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง",
+          privacy: "เมื่อกดส่ง เบราว์เซอร์จะเปิด Web3Forms เพื่อส่งชื่อ อีเมล และข้อความ กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง",
           send: "ส่งข้อความ",
-          sending: "กำลังส่ง…",
-          sent: "ส่งข้อความแล้ว ขอบคุณที่ช่วยปรับปรุง KeySwitch Pro",
-          failed: "ส่งข้อความไม่สำเร็จ กรุณาลองอีกครั้ง",
-          limited: "ระบบรับรายงานจำกัดจำนวนการส่งชั่วคราว กรุณาลองใหม่ภายหลัง",
-          network: "ยืนยันผลการส่งไม่ได้ กรุณาตรวจการเชื่อมต่อแล้วลองอีกครั้ง",
-          timeout: "ยังไม่ได้รับการยืนยันผลการส่ง กรุณาตรวจการเชื่อมต่อก่อนลองอีกครั้ง",
+          sending: "กำลังเปิด Web3Forms…",
           required: "กรุณากรอกชื่อ อีเมล และข้อความให้ครบ",
           version: "เวอร์ชันจากโปรแกรม"
         },
@@ -191,14 +187,9 @@
           name: "Name",
           email: "Reply email",
           message: "Message",
-          privacy: "Your name, email and form details are sent through Web3Forms when you submit. Leave out passwords and unrelated personal information.",
+          privacy: "Submitting opens Web3Forms to send your name, email and message. Leave out passwords and unrelated personal information.",
           send: "Send feedback",
-          sending: "Sending…",
-          sent: "Feedback sent. Thanks for helping improve KeySwitch Pro.",
-          failed: "Could not send your feedback. Please try again.",
-          limited: "The service is temporarily limiting submissions. Please try again later.",
-          network: "Could not confirm delivery. Check your connection and try again.",
-          timeout: "The submission could not be confirmed in time. Check your connection before trying again.",
+          sending: "Opening Web3Forms…",
           required: "Please enter a name, email address and message.",
           version: "App version"
         }
@@ -253,58 +244,38 @@
         });
       }
 
-      form.addEventListener("submit", async (event) => {
-        event.preventDefault();
-        if (submitting) return;
-
-        const data = new FormData(form);
+      form.addEventListener("submit", (event) => {
+        if (submitting) {
+          event.preventDefault();
+          return;
+        }
         for (const field of ["name", "email", "message"]) {
-          const value = String(data.get(field) || "").trim();
+          const control = form.elements.namedItem(field);
+          const value = control.value.trim();
           if (!value) {
+            event.preventDefault();
             show("error", "required");
-            form.elements[field].focus();
+            control.focus();
             return;
           }
-          data.set(field, value);
+          control.value = value;
         }
         const topic = categories.includes(category.value) ? category.value : "other";
-        data.set("subject", "[KeySwitch Pro] " + text[language][topic]);
-        data.set("category", text[language][topic]);
-        if (version) data.set("version", version);
-        else data.delete("version");
+        form.elements.namedItem("subject").value = "[KeySwitch Pro] " + text[language][topic];
+        form.elements.namedItem("version").value = version;
 
         submitting = true;
         button.disabled = true;
         button.textContent = text[language].sending;
         form.setAttribute("aria-busy", "true");
         show("", "");
-        const controller = new AbortController();
-        const deadline = setTimeout(() => controller.abort(), 15000);
+      });
 
-        try {
-          const response = await fetch(form.action, {
-            method: "POST",
-            headers: { Accept: "application/json" },
-            body: data,
-            signal: controller.signal
-          });
-          const result = await response.json().catch(() => null);
-          if (response.ok && result?.success === true) {
-            form.reset();
-            category.value = topic;
-            show("success", "sent");
-          } else {
-            show("error", response.status === 429 ? "limited" : "failed");
-          }
-        } catch (error) {
-          show("error", error.name === "AbortError" ? "timeout" : "network");
-        } finally {
-          clearTimeout(deadline);
-          submitting = false;
-          button.disabled = false;
-          form.removeAttribute("aria-busy");
-          button.textContent = text[language].send;
-        }
+      window.addEventListener("pageshow", () => {
+        submitting = false;
+        button.disabled = false;
+        form.removeAttribute("aria-busy");
+        button.textContent = text[language].send;
       });
 
       refresh();
