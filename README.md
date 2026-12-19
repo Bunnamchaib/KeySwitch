@@ -1,243 +1,243 @@
 # KeySwitch Pro
 
-**Lightweight Thai–English Automatic Keyboard Correction Engine**
+โปรแกรม Windows x64 สำหรับแก้คำที่พิมพ์ผิดแป้น **Thai Kedmanee ↔ US QWERTY** เมื่อมั่นใจจะแทนคำและสลับแป้นให้ทันที ตัวโปรแกรมเป็น Rust และ Win32 ใน EXE เดียว ตรวจข้อความบนเครื่อง ไม่มี LLM หรือ telemetry ตั้งแต่ v0.1.4 จะติดต่อ GitHub เมื่อสั่งตรวจหรือดาวน์โหลดอัปเดตเท่านั้น
 
-![Rust](https://img.shields.io/badge/Language-Rust-orange) ![Windows](https://img.shields.io/badge/Platform-Windows-blue) ![Offline](https://img.shields.io/badge/Design-Offline-green)
+[ดาวน์โหลด KeySwitch Pro สำหรับ Windows x64](https://github.com/Bunnamchaib/KeySwitch/releases/latest/download/keyswitch-pro.exe) · [ประวัติรุ่น](https://github.com/Bunnamchaib/KeySwitch/releases)
 
-KeySwitch Pro คือแนวคิดโปรแกรมสลับภาษาและแก้ไขข้อความที่พิมพ์ผิดแป้น TH ↔ EN บน Windows ด้วย Rust โดยมุ่งเน้นความแม่นยำ ความเป็นส่วนตัว และการใช้ทรัพยากรต่ำ ทำงานเบื้องหลังผ่าน System Tray โดยไม่ต้องใช้ LLM หรือบริการ Cloud
+> GitHub เผยแพร่คู่มือและไฟล์ EXE ในหน้า Releases ส่วนโครงสร้างไฟล์และคำสั่งบิลด์ด้านล่างใช้สำหรับผู้ที่มีชุดซอร์สโค้ดครบถ้วน
 
-> เอกสารนี้อธิบายสถาปัตยกรรมเป้าหมาย ไม่ใช่การรับรองว่าทุกโมดูลถูก implement หรือผ่านการทดสอบแล้ว
+## เริ่มใช้งาน
 
-## Design Philosophy
+1. ติดตั้งแป้น US และไทยเกษมณีใน Windows เปิด `keyswitch-pro.exe` คลิก **กA** ใน System Tray หรือใช้ `--settings` เปิดหน้าตั้งค่า เปิด EXE ซ้ำเพื่อเรียกหน้าต่างเดิม
+2. เปิดการแก้คำและสลับแป้นอัตโนมัติ ลองพิมพ์ `l;ylfu` ใน Notepad ขณะใช้ EN โปรแกรมควรแสดง **สวัสดี** แล้วสลับเป็น TH ถ้าเป็นคำกำกวมให้พิมพ์ต่อหรือเว้นวรรค การวางด้วย Ctrl+V จะไม่สั่งแก้
+3. กด **Ctrl+Shift+F11** ทันทีเพื่อคืนข้อความและแป้นเดิม **Ctrl+Shift+F8** เปิดหรือปิดระบบ และ **Ctrl+Shift+F9** เปิดพจนานุกรม คลิกขวาที่ไอคอนเพื่อพักหรือออก
 
-**Safety First · Accuracy Second · Speed Third · Size Fourth · Privacy Always**
+ใน **ทั่วไป** มีสถานะช่องล่าสุด ยอดแก้วันนี้ เดือนนี้ และเวลาเฉลี่ยต่อคำในเดือนนี้ ปุ่ม TH / EN ด้านบนสลับภาษาหน้าจอ ส่วน **แป้นทดลอง** เลือกผังในช่องทดลอง ตรวจรหัส ผลแปลง และผลตัดสินแยกกันได้ **บันทึกตัวอย่าง** เขียนเฉพาะตัวอย่างที่กรอกเองเป็นไฟล์ข้อความ รหัสเหล่านี้แปลงกลับเป็นตัวอักษรได้
 
-- ตรวจสิ่งที่เป็นไปไม่ได้ก่อนค้นหาสิ่งที่เป็นไปได้
-- ใช้กฎโครงสร้างภาษาและพจนานุกรมร่วมกัน
-- วิเคราะห์บริบทเฉพาะเมื่อจำเป็น
-- ไม่มั่นใจให้คงข้อความเดิม ไม่แก้ไขโดยพลการ
-- ประมวลผลภายในเครื่อง ไม่บันทึกประวัติการพิมพ์
+| ผัง / บริบท | พิมพ์ | ผลที่ทดสอบ |
+|---|---|---|
+| EN | `86pdjvo` · `muj` · `Cyo` | คุยก่อน · ที่ · ฉัน |
+| EN | `,yow,ji^h0yd` · `w,j` | มันไม่รู้จัก · ไม่ |
+| TH | `้ำสสน` · `็ำสสน` · `้ฟสสน` | hello · Hello · hallo |
+| TH | `ะพฟืห` · `ะำ` | Trans · te |
+| TH | `ะัา` · `ะาิื` | คงเดิม หลักฐานภาษาอังกฤษไม่พอ |
+| บริบทไทย | วันนี้จะ me อาหาร | วันนี้จะทำอาหาร เมื่อยืนยันช่วงข้อความล้วนได้ |
+| คำอ้างอิง | Please help me · คำว่า me แปลว่าฉัน | คงเดิม |
+| ภาษาผสม | เดินทางไป Tokyo · เขียนโปรแกรมด้วย Rust | คงเดิม |
+
+## สถานะ v0.1.4
+
+| สถานะ | ขอบเขต |
+|---|---|
+| **Implemented** | Router ตามแป้นจริง, Thai Engine เดิม, English Engine, trie, คิวคำกำกวม, Undo, พจนานุกรมส่วนตัว, การตั้งค่าและสถิติ |
+| **Tested** | ผัง Windows, ตัวอย่างด้านบน, กฎอังกฤษ 12 กลุ่ม, บริบท 36 กรณี, แทนข้อความใน Edit/RichEdit และ Notepad, ช่องรหัสผ่าน, แพ็กเกจพจนานุกรมและการคืนไฟล์ทดสอบ |
+| **Experimental** | การตัดคำติดกัน การชั่งน้ำหนักบริบทและชื่อเฉพาะ การแก้หลายคำย้อนหลัง คำอังกฤษนอกคลัง และการเดารหัสจากรูปข้อความ |
+| **Planned** | ชุดประเมินอิสระ การตรวจช่องเว็บและโปรแกรมที่มีตัวแก้ไขเฉพาะ การวัดทรัพยากร GUI แบบควบคุม |
 
 ## System Architecture
 
 ```mermaid
 flowchart TD
-    A[Windows Input Layer] --> B{Privacy and Application Guard}
-    B -->|Unsafe or unknown| X[Pause / Block]
-    B -->|Safe| C[Keyboard Layout Mapping]
-    C --> D{Protected Pattern}
-    D -->|Protected| K[Keep original]
-    D -->|Normal| E[Numeric Encoding]
-    E --> F[Transition Matrix + FSM]
-    F --> G[Thai and English Dictionary]
-    G --> H{Ambiguous candidate?}
-    H -->|Yes| I[Context Engine 5-1-5]
-    H -->|No| J[Decision Engine]
-    I --> J
-    J -->|KEEP| K
-    J -->|PENDING| P[Bounded Pending Queue]
-    P -->|New context| I
-    J -->|BLOCK| X
-    J -->|SWITCH| L{Safe Replacement Validation}
-    L -->|Failed| K
-    L -->|Passed| M[Replace text]
-    M --> N[Safe Undo Transaction]
+    H["Keyboard / Mouse / Focus"] --> Q["Win32 message queue + timer"]
+    Q --> G["Privacy guard · focus · selection · IME"]
+    G --> R{"Keyboard Layout Router"}
+    R -->|TH| T["Thai Engine · Numeric ID · FSM · bitset"]
+    R -->|EN| E["English Engine · Numeric ID · 12 rules"]
+    T --> D["Decision Engine"]
+    E --> D
+    M["94 positions · alternate layout"] --> D
+    K["Thai vocabulary · English trie · personal words"] --> D
+    C["Context 5–0–5 · word pairs · categories"] --> D
+    D -->|PENDING| P["Up to 5 RAM markers"]
+    P -->|Verified new context| C
+    D -->|SWITCH| V["Recheck text, caret, focus and layout"]
+    V --> O["Replace selection · optional layout change · Undo"]
+    D -->|KEEP or PROTECTED| X["Leave text unchanged"]
 ```
 
-## 1. Numeric Language Engine
+### Keyboard Layout Router และ Thai Engine
 
-แทนตัวอักษรไทยแต่ละตัวด้วย Numeric ID แบบไม่สูญเสียข้อมูล ใช้ตาราง mapping ที่มี version และรองรับการแปลงกลับได้ ตัวอย่างรหัสทดลอง:
+หน้าต่างที่มีโฟกัส (`src/windows/input.rs`) เป็นตัวกำหนดผังผ่าน `GetKeyboardLayout(thread)` ระบบตรวจ HKL กับ ผังที่ติดตั้ง (`src/windows/keyboard.rs`) และตรวจ `ToUnicodeEx` ครบ 47 ปุ่มทั้งสองสถานะ Shift หากผังซ้ำหรือไม่ตรงจะข้ามการแก้ Router (`src/detection.rs`) ส่งแป้น TH เข้า `from_thai` และ EN เข้า `from_us` แล้วตรวจภาษาเป้าหมายเมื่อจำเป็น
 
-| อักษร | ID | อักษร | ID |
-|---|---:|---|---:|
-| ก | 01 | ะ | 45 |
-| ฉ | 09 | ั | 46 |
-| ท | 21 | า | 47 |
-| น | 33 | ำ | 48 |
-| ห | 39 | ้ | 65 |
+ผังตำแหน่งจริง (`src/layout.rs`) ยังคงรหัสเดิม เช่น ก = 96, ข = 98, ะ = 15, ำ = 16, Shift เพิ่ม 100 และช่องว่าง = 0 ตารางบิต Transition Matrix ตรวจคู่ต้องห้ามอย่าง 15 → 16 ร่วมกับ FSM ที่ตรวจพยัญชนะฐาน สระหน้า สระซ้อน และวรรณยุกต์ เช่น น้ำ มีพยัญชนะรองรับ คลังไทยเดิมใช้ BTreeMap / BTreeSet รวมคำพื้นฐาน 4,000 รายการ คำเริ่มต้นและวลี 537 รายการ พร้อมคะแนน bigram/trigram ที่สร้างครั้งแรกเมื่อใช้
 
-| Input (EN layout) | Thai candidate | Numeric sequence |
-|---|---|---|
-| `Cyo` | ฉัน | 09 46 33 |
-| `me` | ทำ | 21 48 |
-| `test` | ะำหะ | 45 48 39 45 |
+### English Numeric Encoding
 
-รหัสเป็นเพียง representation ไม่ได้เพิ่มความแม่นยำด้วยตัวเอง ต้องใช้กฎภาษาและพจนานุกรมประกอบ และกำหนด mapping ฉบับจริงให้ครอบคลุมอักขระที่รองรับทั้งหมด
+English Engine (`src/english.rs`) ใช้ตารางคงที่และ bitmask แยกรหัสวิเคราะห์ออกจากรหัสตำแหน่งจริง แยกตัวพิมพ์ในรหัส วิเคราะห์โดยพับเป็นตัวเล็ก และรักษา Shift ที่ผู้ใช้พิมพ์ ชุดคำเริ่มต้นอาจกำหนดรูปแสดงผล เช่น Trans
 
-### Transition Matrix
+| อักขระ | รหัส |
+|---|---|
+| a–z | 01–26 |
+| A–Z | 27–52 |
+| 0–9 | 53–62 |
+| เครื่องหมาย ASCII เรียงตามรหัส 32 ตัว | 63–94 |
+| ช่องว่างและอักขระอื่น | `Literal(char)` คงข้อมูลเดิม แสดงเป็น U+… ในช่องทดลอง EN |
 
-ใช้ bitset ตรวจคู่ตัวอักษรที่ผิดโครงสร้าง เช่น `ะ → ำ`, `ิ → ี`, `่ → ้` ในบริบทคำไทยปกติ หากมี 74 IDs ตารางคู่ใช้พื้นที่ ceil(74 × 74 / 8) = 685 bytes ไม่รวม metadata และกฎตำแหน่งอื่น
+ขั้น build (`build/english.rs`) นับจากคำสามัญและ คลังประโยค (`data/english-corpus.txt`) เป็นค่าอิ่มตัว `u8` สำหรับ 26² bigram, 26³ trigram และ prefix/suffix อย่างละ 26² ตารางรวม 19,604 ไบต์ กฎทั้ง 12 กลุ่มให้หลักฐานประกอบ แต่ละข้อเพียงลำพังไม่สั่งเปลี่ยนภาษา
+
+| กฎ | สัญญาณ |
+|---|---|
+| 1. Vowel Absence | มีอักษรเกินหนึ่งตัวแต่ไม่มี a e i o u y |
+| 2. Consonant Clusters | พยัญชนะติดกันตั้งแต่ 4 ตัว |
+| 3. Vowel Clusters | สระติดกันตั้งแต่ 4 ตัว |
+| 4. Character Repetition | อักขระซ้ำติดกันตั้งแต่ 3 ตัว |
+| 5. Rare Bigram | ค่าน้ำหนักคู่ต่ำกว่า 3 |
+| 6. Rare Trigram | ไม่พบชุดสามตัวในตาราง |
+| 7. Embedded Symbols | มีสัญลักษณ์แทรกหรืออยู่ที่ขอบคำ |
+| 8. Embedded Numbers | มีเลข ASCII |
+| 9. Unusual Capitalization | พบตัวใหญ่หลังตำแหน่งแรก ยกเว้นอักษรใหญ่ทั้งชุด |
+| 10. Unusual Prefix | ไม่พบคู่ขึ้นต้น |
+| 11. Unusual Suffix | ไม่พบคู่ลงท้าย |
+| 12. Q without U | q ไม่ตามด้วย u |
+
+### Knowledge Dictionary
+
+สร้าง compact trie แบบอ่านอย่างเดียวตอน build จาก คำจัดหมวด (`data/knowledge.tsv`) ชื่อสถานที่ (`data/places.tsv`) คำพื้นฐานอังกฤษ 4,000 รายการ และคำเริ่มต้น หลังรวมคำซ้ำแบบไม่สนตัวพิมพ์เหลือ **6,313 คำ, 18,001 โหนด** รวมหลายหมวดต่อคำ ใช้ Word ID ขนาด 16 บิตในไฟล์ ตาราง flags `u16` และคะแนนความถี่ `u8` ตามอันดับหรือค่าน้ำหนักของแหล่งข้อมูล ID อาจเปลี่ยนเมื่อบิลด์ด้วยข้อมูลใหม่
+
+หมวดครอบคลุมคำทั่วไป ชื่อ นามสกุล ประเทศและดินแดน เมือง รัฐและภูมิภาค แบรนด์และบริษัท เทคโนโลยี ตัวย่อ ภาษาและสัญชาติ เงินตราและหน่วย วันและเดือน ชื่อเฉพาะช่วยเพิ่มน้ำหนักให้คงคำเดิม ชื่อหลายคำใช้ส่วนประกอบของชื่อ พจนานุกรมส่วนตัวแยกจาก trie และใช้ตอนทำงาน ข้อมูลสถานที่จาก [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) ดูรายละเอียดใน `data/NOTICE.md`
+
+คำพื้นฐานไทยและอังกฤษภาษาละ 4,000 คำคัดกรองและตัดคำซ้ำจาก [FrequencyWords 2018 ของ Hermit Dave](https://github.com/hermitdave/FrequencyWords#license) ซึ่งใช้ OpenSubtitles2018 รายการคำที่ปรับปรุงอยู่ภายใต้ [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) ดูต้นฉบับ [ภาษาไทย](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/th/th_50k.txt) และ [ภาษาอังกฤษ](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/en/en_50k.txt)
+
+## Context 5–0–5 และ Decision Engine
+
+Context (`src/context.rs`) สร้างวงแหวน 11 ช่องใน RAM จากบรรทัดปัจจุบัน ใช้ระยะทาง **1 2 3 4 5 [0] 5 4 3 2 1** ตรงกลางคือคำที่กำลังประเมิน อ่านได้ถึง 384 หน่วย UTF-16 ต่อด้าน แบ่งกลุ่มไทยติดกันด้วยการค้นลำดับคำที่ครอบคลุมทั้งกลุ่ม ความยาวสูงสุด 32 ตัวอักษร คำที่ไม่รู้จักหรือกำกวมมีน้ำหนักศูนย์
+
+- **Weighted Context** คำไทยให้คะแนนบวก อังกฤษให้คะแนนลบ คูณความมั่นใจ 0–3 กับน้ำหนักตามระยะ การเปลี่ยนคำชนกันจาก EN เป็นไทยต้องมีหลักฐานไทยอย่างน้อย 2 คำ คะแนนอย่างน้อย 18 และคู่คำไทยที่สนับสนุน ถ้ามีอังกฤษอยู่ในระยะ 2 คำ เกณฑ์เพิ่มเป็น 28
+- **Word Bigram** ใช้ 277 คู่จาก รายการคู่คำ (`data/context-pairs.tsv`) และประโยคอังกฤษ เช่น `อยาก + ทำ`, `ทำ + อาหาร`, `help + me` คู่ที่สนับสนุนต้นฉบับช่วยรักษาคำเดิม
+- **Semantic Context** คำบอกสถานที่ ชื่อคน และเทคโนโลยีช่วยรักษาชื่อที่ชนกัน เช่น ไป + ชื่อเมือง คำอ้างอิงอย่าง “คำว่า” และ “แปลว่า” ช่วยกันการแก้ผิด หยุดที่ขอบบรรทัด เครื่องหมายจบข้อความและช่วงที่ตรวจพบว่าต้องข้าม
+- **Collision Detection** ตรวจคำที่มีในสองคลังและรายการกำกวม เช่น `me`, `rv`, `iv`, `cpj` คำกำกวมไม่ยืนยันกันเอง เมื่อบริบทพอใช้ตัดสินได้ทันที เมื่อยังขาดหลักฐานให้คงข้อความไว้ก่อน
+- **Progressive Context** คิวสูงสุด 5 ตำแหน่ง เก็บเวลา ตำแหน่ง ลายนิ้วมือและลำดับเหตุการณ์ ทิ้งรายการอายุเกิน 15 วินาทีเมื่อทบทวน ใช้เมื่อพิมพ์ต่อท้ายใน Edit หรือ RichEditD2DPT ที่ตรวจได้ มีหลักฐานไทยก่อนหน้า และไม่มีการเปลี่ยนโฟกัสหรือแป้นระหว่างทาง เช่น `ฉัน me 8iy[` → ฉัน ทำ ครับ การรวมช่องว่างใช้เฉพาะรูปแบบที่จำกัด เช่น จะ + ทำ + อาหาร
 
 ```mermaid
-flowchart LR
-    A[45: ะ] --> B[48: ำ]
-    B --> C[39: ห]
-    C --> D[45: ะ]
-    A -. invalid start .-> X[Reject Thai candidate]
-    B -. invalid pair .-> X
+flowchart TD
+    A["Focused input"] --> B{"Verified and allowed?"}
+    B -->|No| P["PROTECTED / skip"]
+    B -->|Yes| C{"Protected text or personal keep rule?"}
+    C -->|Yes| P
+    C -->|No| D["Analyze source, mapped text, frequency and structure"]
+    D --> E{"EN collision?"}
+    E -->|Yes| F{"Source pair or semantic protection?"}
+    F -->|Yes| K["KEEP"]
+    F -->|No| G{"Boundary, target word, pair and context sufficient?"}
+    G -->|No| W["PENDING · leave unchanged"]
+    G -->|Yes| S["SWITCH candidate"]
+    E -->|No| H{"Destination evidence sufficient?"}
+    H -->|No| K
+    H -->|Yes| S
+    S --> R{"Range and input state still match?"}
+    R -->|No| K
+    R -->|Yes| T["Replace text and optionally change layout"]
 ```
 
-### Finite State Machine (FSM)
+คำที่พบตรงในคลังปลายทางอาจแก้ได้ก่อนเว้นวรรค ขึ้นกับรูปคำ ความถี่และคำนำหน้าที่อาจพิมพ์ต่อได้ คำไทยนอกคลังต้องแบ่งเป็นคำที่รู้จักได้และผ่านคะแนนภาษาไทย ส่วนคำอังกฤษนอกคลังต้องมีรูปไทยผิดปกติและหลักฐาน n-gram ครบตามเกณฑ์เมื่อจบคำ
 
-ตรวจตำแหน่งสระหน้า สระบน สระล่าง วรรณยุกต์ และองค์ประกอบพยางค์ โดยคำนึงถึงรอยต่อคำและ Unicode normalization ที่เหมาะสม ไม่ใช้กฎรายคู่เป็นตัวตัดสินความถูกต้องทั้งหมด และไม่ปฏิเสธคำใหม่เพียงเพราะไม่อยู่ในพจนานุกรม
+## Safety & Privacy
 
-## 2. Dual Dictionary & Collision Detection
+- Hook แยกเธรด ส่งเหตุการณ์ให้หน้าต่างหลักและข้าม injected events ตัวตรวจใช้ timer 16 ms เพื่อให้แอปปลายทางรับปุ่มก่อน ระบบไม่จำลอง Backspace หรือพิมพ์แทรกด้วยคีย์สังเคราะห์
+- ตรวจโปรเซส หน้าต่าง โฟกัส ผังจริง ชนิดช่อง สถานะ IME รหัสผ่าน และ selection ซ้ำก่อนแก้ เลือกเฉพาะช่วง UTF-16 ที่ยังตรงกับต้นฉบับ ใช้ `EM_REPLACESEL` แล้วตรวจผล คืนได้หนึ่งรายการเมื่อข้อความ ตำแหน่ง และรุ่นเหตุการณ์ยังตรง
+- ข้ามช่องรหัสผ่าน native, ช่องตัวเลข, read-only, แอป elevated และช่องที่ตรวจไม่ได้ มีตัวกรอง URL, อีเมล, path, โค้ด, API key, PIN/OTP, SKU, UUID, เวอร์ชันและ identifier ตามรูปแบบที่ตรวจพบ ยกเว้น terminal, IDE, remote desktop และตัวจัดการรหัสผ่านบางตัว เพิ่มชื่อ `.exe` ได้ในขั้นสูง
+- การคลิก เปลี่ยนโฟกัส ย้ายเคอร์เซอร์ เลือกข้อความ เปลี่ยนผัง หรือหยุดทำงานจะยกเลิกหรือทำให้รายการรอใช้ไม่ได้เมื่อระบบตรวจพบ การแก้ย้อนสองคำสั้นก่อนคำอังกฤษต้องเคยเห็นขอบคำทั้งสองและตรวจข้อความเดิมได้
+- อ่านข้อความของช่องที่อนุญาตชั่วคราวสูงสุด 32,768 หน่วย UTF-16 เพื่อยืนยันช่วง คง Undo และรายการยกเว้นชั่วคราวใน RAM เมื่อ Undo หรือกด Backspace ทันทีหลังแก้คำเดียว ระบบอาจยกเว้นคำนั้นในเซสชัน เก็บเฉพาะการตั้งค่า คำส่วนตัวที่เพิ่มเอง และสถิติรวมใน `%LOCALAPPDATA%\KeySwitch Pro` ไม่มีไฟล์ประวัติการพิมพ์
 
-ใช้ Thai Dictionary และ English Dictionary ยืนยัน candidate ทั้งสองภาษา ร่วมกับ Personal Dictionary, Protected Dictionary และ Word Frequency โดยพิจารณา Compact Trie หรือ FST สำหรับการค้นหาและตัดคำไทยที่ไม่มีช่องว่าง
+## Dictionary Import / Export
 
-| หลักฐาน | การตัดสินใจเบื้องต้น |
-|---|---|
-| `test` เป็นคำอังกฤษ แต่ ะำหะ ผิดโครงสร้างไทย | KEEP |
-| `Cyo` ไม่ใช่คำอังกฤษทั่วไป แต่ ฉัน เป็นคำไทย | SWITCH หากผ่าน safety guard |
-| `me` และ ทำ มีความหมายทั้งคู่ | PENDING / Context |
-| ไม่พบทั้งสองภาษา | KEEP หรือรอหลักฐานเพิ่มเติม |
+เลือก **ห้ามแก้คำนี้** เพื่อยกเว้นถาวร **ส่งออก** บันทึกเฉพาะคำส่วนตัวและสถานะห้ามแก้เป็น ไฟล์ไบนารี .rldict (`src/windows/dictionary_file.rs`) รุ่น 1 ส่วนหัว 28 ไบต์ เนื้อหาใช้ความยาว UTF-8 ต่อคำ บีบอัด DEFLATE และตรวจ CRC32 ไฟล์นี้ไม่ได้เข้ารหัสลับ แชร์เองเมื่อพร้อม
 
-## 3. Context Engine 5–1–5
+**นำเข้า** ตรวจรุ่น schema ความยาวและ checksum จำกัดไฟล์ 4 MiB ข้อมูลหลังแตก 3 MiB คำละ 256 ไบต์ รวมไม่เกิน 10,000 คำ แสดงจำนวนคำใหม่ คำซ้ำ คำขัดแย้งและคำกำกวมก่อนยืนยัน รวมเฉพาะคำใหม่ คงกฎเดิม เขียนไฟล์ชั่วคราวแล้วเปลี่ยนชื่อแบบ atomic หากบันทึกไม่ได้จะคืนรายการก่อนรวม การย้อนกลับหลังบันทึกสำเร็จยังไม่มีปุ่มแยก
 
-```mermaid
-flowchart LR
-    A[5 previous tokens] --> B[Ambiguous target]
-    C[Up to 5 following tokens] --> B
-    B --> D[Weighted context scoring]
-    D --> E{Sufficient evidence?}
-    E -->|Yes| F[Decision + Safety Guard]
-    E -->|No| G[Pending or Keep]
+## อัปเดตจาก GitHub
+
+เปิด **เกี่ยวกับ → ตรวจอัปเดต → ดาวน์โหลด → ติดตั้งและเปิดใหม่** หน้าเกี่ยวกับแสดงเวลาตรวจและวันเผยแพร่ตามเวลาท้องถิ่นเมื่อมีข้อมูล สถานะสีเขียวแสดงหลังตรวจรุ่นสำเร็จ ตัวอัปเดต Rust (`src/windows/update.rs`) อ่าน GitHub Releases แท็ก `v<major>.<minor>.<patch>` ดาวน์โหลด `keyswitch-pro.exe` ไปยัง Downloads ตรวจ SHA-256 และสำรอง EXE เดิม เมื่อตัวใหม่ส่งสัญญาณพร้อมจึงลบสำรอง หากเริ่มไม่สำเร็จจะพยายามคืนรุ่นเดิม
+
+## Project Structure
+
+```text
+Cargo.toml, Cargo.lock       Rust 2024 และ dependency ที่ล็อกไว้
+build.rs, build/english.rs   ทรัพยากร Win32, trie, n-gram และคู่คำ
+assets/                      manifest, PromptPay และ QR
+data/                        คำพื้นฐาน วลี หมวดคำ คลังประโยคและ NOTICE.md
+src/
+  main.rs, lib.rs            จุดเริ่มโปรแกรมและ library
+  layout.rs                  ตำแหน่งจริงและรหัสปุ่ม
+  detection.rs               Router, Thai Engine และการตัดสิน
+  english.rs, context.rs     English Engine และบริบท
+  windows/
+    mod.rs, keyboard.rs      การเชื่อม Windows และตรวจผัง
+    input.rs, edit.rs        Hook, ตรวจช่วงข้อความและ Undo
+    app.rs, ui.rs, theme.rs  Tray, ตั้งค่าและภาษาหน้าจอ
+    about.rs, icon_art.rs    เกี่ยวกับและไอคอน
+    dictionary_file.rs       นำเข้าและส่งออก
+    stats.rs, update.rs      สถิติและตัวอัปเดต
+    phase1_harness.rs        ชุดทดสอบหน้าต่าง Windows
+tests/                       layout.rs และ context-cases.tsv
+tools/                       compare.rs, profile.ps1, normalize.rs, places.rs
+docs/                        ผลตรวจรุ่นก่อนและบันทึกส่งต่องาน
 ```
 
-ตัวอย่าง: `วันนี้ ฉัน คิด ว่า จะ me อาหาร ให้ ทุกคน กิน ด้วยกัน` → candidate `ทำ` มีบริบทภาษาไทยสนับสนุน ขณะที่ `Please help me` สนับสนุนการคงภาษาอังกฤษ
+## Build และทดสอบ
 
-ให้น้ำหนักคำใกล้เป้าหมายมากกว่า เช่น 5, 4, 3, 2, 1 ตามระยะห่าง ค่าน้ำหนักเป็นสมมติฐานที่ต้องปรับจากชุดทดสอบ ไม่ใช่ความน่าจะเป็นที่ calibrate แล้ว
+Windows x64, Rust stable MSVC พร้อม rustfmt และ Clippy, Visual Studio Build Tools พร้อม Windows SDK และ resource compiler ตัวเลขด้านล่างใช้ Rust 1.99.0 ต้องมี US และ Thai Kedmanee อย่างละหนึ่งผังสำหรับชุด Windows ข้อมูลภาษาอยู่ในโปรเจกต์แล้ว ขั้น build ออฟไลน์ต้องมี crate ในแคชก่อน
 
-### RAM-only Ring Buffer
-
-เก็บบริบทล่าสุดแบบจำกัดขนาด โดยใช้ Word ID, Language Flags, Confidence, Text Range, Context Generation ID และ State Flags รองรับ Pending Queue แบบ bounded สำหรับหลายคำกำกวม และเก็บข้อความต้นฉบับเท่าที่จำเป็นต่อการยืนยันการแก้ไข
-
-คำในอนาคตยังไม่พร้อมใช้งานใน real time จึงประเมินจากบริบทที่มีอยู่ก่อน หากไม่พอให้รอได้สูงสุด 5 คำถัดไปภายในขอบเขตข้อความที่ยังตรวจสอบได้ เมื่อหมดอายุหรือบริบทเปลี่ยนให้ยกเลิก ห้ามแก้ย้อนหลังแบบเดาสุ่ม
-
-## 4. Privacy & Safe Replacement
-
-```mermaid
-stateDiagram-v2
-    [*] --> Paused
-    Paused --> Active: Verified safe input
-    Active --> Protected: Password or sensitive field
-    Active --> Paused: Unknown focus or manual pause
-    Active --> Pending: Ambiguous word
-    Pending --> Active: Resolve or cancel
-    Pending --> Protected: Sensitive field detected
-    Pending --> Paused: Context invalidated
-    Protected --> Active: Safe field verified
-    Protected --> Paused: Safety unknown
-    Active --> Error: Engine failure
-    Error --> Paused: Recovery
+```powershell
+cargo fetch --locked
+cargo fmt --all -- --check
+cargo clippy --locked --offline --all-targets -- -D warnings
+cargo test --locked --offline
+cargo build --locked --offline --release --bin keyswitch-pro
+.\tools\profile.ps1
 ```
 
-เมื่อพบ Password / PIN ให้หยุดประมวลผลข้อความ ล้าง Context, Pending และ Undo buffers ไม่เรียนรู้หรือบันทึกข้อมูล และแจ้งเตือนครั้งเดียวต่อการเข้าสู่สถานะ:
+ผลบิลด์อยู่ที่ `target/release/keyswitch-pro.exe` ชุดต่อไปต้องใช้ desktop แบบ interactive และเปิดหน้าต่างทดสอบชั่วคราว รวมถึงเอกสาร Notepad แยก ควรปล่อยโฟกัสไว้ที่หน้าต่างทดสอบ
 
-> **ตรวจพบช่องรหัสผ่าน** — โปรแกรมหยุดทำงานชั่วคราวเพื่อความปลอดภัย ไม่มีการเปลี่ยนข้อความหรือจัดเก็บข้อมูลการพิมพ์
-
-ใช้ Windows UI Automation (เช่น IsPassword), TSF และข้อมูล focus ตามความสามารถของโปรแกรมปลายทาง หากไม่สามารถยืนยันความปลอดภัยได้ ให้พักการประมวลผลข้อความ ไม่รับประกันว่าทุกแอปเปิดเผยสถานะช่องรหัสผ่าน
-
-### Safety Rules
-
-| เหตุการณ์ | การป้องกัน |
-|---|---|
-| เปลี่ยนหน้าต่าง / focus / control | ล้างบริบทและยกเลิก transaction |
-| ย้าย caret / selection | ยกเลิก pending หาก range ไม่สามารถยืนยันได้ |
-| Paste / Cut / Undo / Redo | invalidate context |
-| Backspace / Delete | อัปเดตเฉพาะเมื่อยืนยันผลได้ มิฉะนั้นล้าง buffer |
-| Password / PIN / unknown sensitive state | หยุดประมวลผลข้อความ |
-| URL / Email / IP / Path / SKU / Token | Protected Pattern |
-| Terminal / IDE / Remote Desktop | exclusion หรือจำกัดตามความสามารถที่ตรวจสอบได้ |
-| Elevated application | ไม่ข้าม UIPI หรือยกระดับสิทธิเอง |
-| Shift / Caps Lock / AltGr / IME | ตรวจสถานะจริงและพักเมื่อไม่รองรับ |
-| Injected events | ป้องกัน feedback loop |
-| Sleep / Resume / Lock | reset context และตรวจ focus ใหม่ |
-| Queue overflow / crash | fail open สำหรับการพิมพ์ปกติ แต่ fail closed สำหรับการแก้ไข |
-
-ก่อน commit การแก้ไข ตรวจ identity ของหน้าต่างและ control, generation ID, original text, range, selection และ privacy state ซ้ำ ใช้ TSF edit session หรือ text API ที่รองรับการแก้ไข range อย่างปลอดภัย ไม่ใช้การกด Backspace ย้อนหลังโดยไม่ยืนยันข้อความจริง หากไม่รองรับให้คงข้อความเดิม
-
-## 5. Decision Engine
-
-| State | Meaning |
-|---|---|
-| SWITCH | มีหลักฐานเพียงพอและผ่าน safety guard |
-| KEEP | คงข้อความเดิม |
-| PENDING | รอหลักฐานเพิ่มเติมแบบจำกัดเวลาและขนาด |
-| BLOCK | ห้ามประมวลผลหรือแก้ไขตามข้อกำหนดความปลอดภัย |
-
-คะแนนจาก numeric rules, dictionary, frequency และ context ต้องผ่านการ calibration ด้วยข้อมูลทดสอบจริง Safety guard มีสิทธิเหนือคะแนนเสมอ
-
-## 6. Dictionary Compression & Sharing
-
-```mermaid
-flowchart LR
-    A[Selected dictionary entries] --> B[Privacy filter]
-    B --> C[Versioned numeric encoding]
-    C --> D[Compress + checksum]
-    D --> E[Shareable dictionary file]
-    E --> F[Bounded decompression + validation]
-    F --> G[Collision scan + import preview]
-    G --> H[User-approved merge]
-    H --> I[Atomic update + rollback]
+```powershell
+cargo test --offline --lib windows::phase1_harness:: -- --ignored --nocapture --test-threads=1
+cargo test --offline --lib windows_notepad_corrects_a_word_after_a_line_break -- --ignored --nocapture --test-threads=1
 ```
 
-ใช้ binary IDs หรือ compact FST เพื่อลดข้อมูลซ้ำ พิจารณา Zstandard หรือทางเลือกที่เล็กกว่าโดยวัดขนาด EXE และความเร็วจริง จำกัดขนาดก่อนและหลัง decompression ตรวจ schema และ version; checksum ตรวจความเสียหายแต่ไม่ยืนยันตัวตนผู้ส่ง ไฟล์นำเข้าต้องเป็นข้อมูลเท่านั้น ไม่รวม script, password, context หรือประวัติการพิมพ์
+## Performance Benchmark
 
-## Technology Stack (Proposed)
+วัดบน Windows x64 วันที่ 19 ธันวาคม 2026 ด้วย ตัววัดเดียวกัน (`tools/compare.rs`) ก่อนและหลังแก้ แต่ละทิศทางใช้คำเป้าหมายในคลัง 4,000 คำและคำควบคุม 4,000 คำ วัดเมื่อจบคำโดยไม่สนตัวพิมพ์ ส่วนคอลัมน์ “ทันที” นับคำที่แก้ได้ถูกต้องเมื่อส่งคำเต็มโดยยังไม่เว้นวรรค ชุดบริบท (`tests/context-cases.tsv`) มี 6 ตัวอย่างที่ควรเปลี่ยนและ 30 ที่ควรคงเดิม
 
-| Layer | Technology / Approach |
-|---|---|
-| Core | Rust, static mapping tables, bounded data structures |
-| Windows integration | Win32, UI Automation, TSF, keyboard layout APIs |
-| Input monitoring | Lightweight keyboard event handling; no blocking I/O in hook |
-| Language rules | Numeric IDs, bitset, FSM |
-| Dictionary | Compact Trie / FST, frequency metadata |
-| Context | Ring Buffer, bounded pending queue, weighted scoring |
-| UI | Native Windows System Tray, minimal settings, notifications |
-| Sharing | Versioned binary format, optional compression, atomic import |
-| Stability | Single-instance mutex, transaction guard, graceful cleanup |
-| Quality | cargo fmt, clippy, test, release benchmarks |
+| ชุด | รุ่น | ทันที | TP | FP | TN | FN | Precision | Recall | FPR | FNR | งดตัดสิน |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| EN → TH | 0.1.3 | 3141 | 3669 | 0 | 4000 | 331 | 100% | 91.725% | 0% | 8.275% | 3.138% |
+| EN → TH | 0.1.4 | 3119 | 3718 | 0 | 4000 | 282 | 100% | 92.95% | 0% | 7.05% | 3.2% |
+| TH → EN | 0.1.3 | 3305 | 3929 | 0 | 4000 | 71 | 100% | 98.225% | 0% | 1.775% | 0% |
+| TH → EN | 0.1.4 | 3238 | 3955 | 0 | 4000 | 45 | 100% | 98.875% | 0% | 1.125% | 0% |
+| บริบท | 0.1.3 | — | 5 | 5 | 25 | 1 | 50% | 83.333% | 16.667% | 16.667% | 52.778% |
+| บริบท | 0.1.4 | — | 6 | 0 | 30 | 0 | 100% | 100% | 0% | 0% | 36.111% |
 
-การเลือก crate และวิธี integration ต้องอ้างอิง source code จริง โดย TSF integration อาจมีข้อกำหนดด้านการลงทะเบียนหรือ component เพิ่มเติมที่ต้องตรวจสอบกับเป้าหมาย Single EXE
+Precision = TP/(TP+FP), Recall = TP/(TP+FN), FPR = FP/(TN+FP), FNR = FN/(TP+FN) อัตรางดตัดสินนับ PENDING และ PROTECTED หารจำนวนตัวอย่างทั้งหมด ตัวอย่างที่งดตัดสินยังถูกนับใน TN หรือ FN ตามผลที่ควรเป็น
 
-## Performance & Accuracy Targets
+การพิจารณาเมื่อจบคำจับคำเป้าหมายได้เพิ่ม 49 และ 26 คำตามลำดับ แลกกับการแก้ก่อนเว้นวรรคที่ลดลง 22 และ 67 คำ ชุดประเมินใช้ข้อมูลที่ซ้อนกับคลังและตัวอย่างที่ใช้พัฒนา **ยังยืนยันเป้าหมาย Precision ≥ 99.5% ในการใช้งานจริงไม่ได้**
 
-| Metric | Engineering target (not measured) |
-|---|---|
-| Distribution | Single EXE หาก integration รองรับ |
-| EXE size | < 5 MB หากทำได้ |
-| Idle RAM | < 10 MB หากทำได้ |
-| Idle CPU | Near 0% |
-| Common word analysis | < 1 ms |
-| Conversion precision | ≥ 99.5% target |
-| Network | Offline |
-| Raw typing history on disk | None |
+| ตัววัด | v0.1.3 | v0.1.4 |
+|---|---:|---:|
+| EXE (ไบต์) | 1,082,368 | 1,318,400 |
+| วิเคราะห์เฉลี่ย (µs) | 1.266 | 1.239 |
+| p50 / p95 / p99 (µs) | 1.1 / 2.4 / 3.3 | 1.1 / 2.3 / 3.3 |
+| Idle CPU ms / เวลาที่วัด | 0 / 4.046 s | 0 / 4.054 s |
+| Idle working set / private (MiB) | 5.695 / 1.695 | 5.753 / 1.805 |
+| Active working set / private (MiB) | 5.703 / 1.711 | 5.754 / 1.805 |
+| Active CPU ms / เวลาที่วัด | 3,906.25 / 4.084 s | 4,031.25 / 4.103 s |
+| CPU เมื่อวนเต็มกำลัง (% หนึ่งคอร์) | 95.648% | 98.242% |
+| จำนวนครั้งที่ตัดสินใน 5 s | 3,074,840 | 3,110,320 |
 
-ต้องวัด precision, recall, false positive rate, abstention rate และ latency แยกกัน เพื่อไม่ให้คะแนนสูงจากการไม่แก้ข้อความเลย ทดสอบกับข้อมูลไทย อังกฤษ ภาษาผสม คำกำกวม ชื่อเฉพาะ และข้อความที่ต้องป้องกัน รวมถึง Notepad, Chrome, Edge, Word, Excel และ VS Code ตามระดับการรองรับจริง
+วัด latency ของฟังก์ชันตัดสินแบบ warm 50,000 ครั้งโดยวนชุดคำเดิม แยกจากการรอ timer และ Win32 ตัววัดโปรเซส (`tools/profile.ps1`) สุ่มหน่วยความจำ 16 จุดต่อช่วงในโปรเซสทดสอบ engine โดยช่วง active วนเต็มกำลัง ตัวเลข RAM และ CPU ไม่ครอบคลุม GUI, hook หรือการพิมพ์จริง เป้าหมาย EXE < 5 MB และวิเคราะห์ < 1 ms ผ่านในเงื่อนไขนี้ ส่วน RAM ทั้งแอป < 10 MB และ idle CPU ใกล้ศูนย์ของแอปรุ่นใหม่ยังต้องวัด
 
-## Development Roadmap
+**ผลตรวจ** ผ่าน 28 รายการปกติ ชุด Windows แบบ interactive 6 รายการรวมตัวช่วย และ Notepad 1 รายการ ตรวจผัง 94 ตำแหน่งต่อภาษา รวม Caps Lock และข้อความไม่ซ้ำ 50,000 ข้อความไปกลับ การทดสอบหน้าต่างเตรียมข้อความแล้วเรียกส่วนแก้จริง ตรวจการสลับแป้นและ Undo รวมถึงการยกเลิกเมื่อสถานะเปลี่ยน ยังไม่ได้จำลองปุ่มจริงครบทุกเส้นทางของ hook
 
-- [ ] Audit existing Rust implementation and map completed features
-- [ ] Verify layout mapping and numeric round-trip
-- [ ] Implement / validate transition rules and Thai FSM
-- [ ] Validate dual dictionaries and segmentation
-- [ ] Implement bounded context and collision resolution
-- [ ] Verify privacy guards and safe text replacement
-- [ ] Validate undo, dictionary import/export and rollback
-- [ ] Verify tray states and Windows compatibility
-- [ ] Run regression tests and publish measured benchmarks
+## Known Limitations และ Roadmap
 
-รายการข้างต้นเป็น checklist สำหรับตรวจสอบกับ repository จริง ไม่ได้ระบุว่างานที่มีอยู่แล้วต้องเขียนใหม่
+- ใช้กับ Win32 Edit และ RichEdit ที่ยืนยันได้เท่านั้น ช่องเว็บใน Chrome/Edge และพื้นที่เอกสารของ Word/Excel ยังไม่ผ่านการรับรอง VS Code ถูกยกเว้นโดยปริยาย วางแผนประเมิน UI Automation และ TSF พร้อมการตรวจช่องลับก่อนเพิ่มชนิดช่อง
+- PIN, OTP และรหัสในช่องข้อความทั่วไปอาศัยรูปแบบและคำกำกับ จึงอาจตรวจไม่พบ ควรพักระบบหรือยกเว้นแอปเมื่อต้องป้อนข้อมูลอ่อนไหว
+- ผังกับการแก้สะกดเป็นคนละงาน ระบบนี้เน้นผิดแป้น คำสั้น ตัวย่อ คำทับศัพท์และคำติดกันยังคลุมเครือ คลังเดิมมีบางรายการที่ดูเหมือนปัญหาการเข้ารหัส วางแผนตรวจคุณภาพข้อมูลและประเมินด้วยข้อความอิสระทั้งแบบพิมพ์ช้าและเร็ว
+- บริบท 5–0–5 ใช้เต็มรูปแบบกับคำชนกันฝั่ง EN → TH ส่วน TH → EN มีการดูคู่คำอังกฤษสั้นที่กำหนดไว้เฉพาะบางคู่ การสลับแป้นเองระหว่างพิมพ์จะยกเลิกบริบทที่ค้างอยู่
+- วัด CPU, RAM และเวลาตั้งแต่กดปุ่มถึงแก้ข้อความในแอปเต็มแบบควบคุมก่อนสรุปเป้าหมายทรัพยากร
 
-## Known Limitations
+## Changelog
 
-- คำที่มีความหมายทั้งสองภาษาบางคำยังตัดสินไม่ได้แม้มีบริบท
-- ภาษาไทยไม่มีขอบเขตคำชัดเจนเสมอ และพจนานุกรมไม่ครอบคลุมทุกคำ
-- Windows แต่ละแอปเปิดเผย text range และ secure input state แตกต่างกัน
-- การรอคำถัดไปเพิ่ม latency และอาจทำให้ไม่สามารถแก้ย้อนหลังได้อย่างปลอดภัย
-- เป้าหมายขนาดและความแม่นยำต้องยืนยันด้วย benchmark จริง
+- [v0.1.4](https://github.com/Bunnamchaib/KeySwitch/releases/tag/v0.1.4) เพิ่ม English Engine, trie, กฎ 12 กลุ่ม, คู่คำและบริบทถ่วงน้ำหนัก เพิ่มการตรวจช่วงย้อนหลัง รักษาคำที่ไม่มีหลักฐานปลายทาง และเปลี่ยนการตรวจอัปเดตเป็นสั่งเอง
+- [v0.1.3](https://github.com/Bunnamchaib/KeySwitch/releases/tag/v0.1.3) เพิ่มวลีไทย 537 รายการ ตรวจคู่รหัสผิดรูป คิวคำกำกวมเริ่มต้น ภาษาหน้าจอ TH/EN และวันที่เผยแพร่ในหน้าเกี่ยวกับ
 
----
-
-**KeySwitch Pro — Correct the layout, respect the intent.**
+อ่านเพิ่มเติมได้จาก [Unicode Standard — Thai](https://www.unicode.org/versions/Unicode17.0.0/core-spec/chapter-16/) และ [W3C — Thai Script Resources](https://www.w3.org/TR/thai-lreq/)
