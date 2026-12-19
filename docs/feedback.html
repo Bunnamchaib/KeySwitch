@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="รายงานปัญหาหรือเสนอแนะให้ทีม KeySwitch Pro">
+  <title>รายงาน / เสนอแนะ · KeySwitch Pro</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Segoe UI", "Leelawadee UI", system-ui, sans-serif;
+      color: #152920;
+      background: #f1f6f3;
+      --emerald: #106249;
+      --deep: #0b4937;
+      --muted: #486158;
+      --border: #c4d5cb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 260px; line-height: 1.5; }
+    main { width: min(calc(100% - 2rem), 39rem); margin: clamp(1.5rem, 6vw, 4rem) auto; }
+    .top { display: flex; align-items: center; gap: .75rem; margin-bottom: 1.25rem; }
+    .mark {
+      display: grid;
+      flex: 0 0 2.125rem;
+      place-items: center;
+      height: 2.125rem;
+      border-radius: .6rem;
+      color: white;
+      background: var(--emerald);
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+    .product { margin: 0; font-weight: 700; }
+    .language { margin-inline-start: auto; }
+    .language button {
+      min-height: 2.25rem;
+      padding: .25rem .65rem;
+      border: 1px solid var(--border);
+      border-radius: .55rem;
+      color: var(--deep);
+      background: #fff;
+      font: inherit;
+      font-size: .875rem;
+      cursor: pointer;
+    }
+    .language button[aria-pressed="true"] { color: #fff; background: var(--emerald); border-color: var(--emerald); }
+    .card {
+      padding: clamp(1.125rem, 5vw, 2.125rem);
+      border: 1px solid #dde9e0;
+      border-radius: 1rem;
+      background: #fff;
+      box-shadow: 0 .5rem 1.8rem #0b49370b;
+    }
+    h1 { margin: 0; font-size: clamp(1.45rem, 5vw, 2rem); line-height: 1.2; }
+    .description { margin: .65rem 0 1.35rem; color: var(--muted); }
+    label { display: block; font-weight: 600; }
+    .field { display: grid; gap: .35rem; min-width: 0; }
+    form { display: grid; gap: 1rem; }
+    .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    input, select, textarea {
+      display: block;
+      width: 100%;
+      min-height: 2.75rem;
+      padding: .6rem .7rem;
+      border: 1px solid var(--border);
+      border-radius: .55rem;
+      color: inherit;
+      background: #fbfdfc;
+      font: inherit;
+    }
+    textarea { resize: vertical; min-height: 7rem; }
+    .meta, .privacy { margin: 0; color: var(--muted); font-size: .9rem; }
+    .submit {
+      justify-self: start;
+      min-height: 2.75rem;
+      padding: .6rem 1.25rem;
+      border: 0;
+      border-radius: .55rem;
+      color: #fff;
+      background: var(--emerald);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .submit:hover { background: var(--deep); }
+    .submit:disabled { background: #557166; cursor: wait; }
+    :focus-visible { outline: 3px solid #176c53; outline-offset: 3px; }
+    .status { padding: .7rem .85rem; margin: 0; border: 1px solid var(--border); border-radius: .55rem; font-size: .95rem; }
+    .status:empty { display: none; }
+    .status[data-kind="success"] { color: #104a35; background: #e7f6ed; }
+    .status[data-kind="error"] { color: #782819; background: #fff1ee; border-color: #e6c5bf; }
+    @media (max-width: 470px) {
+      .pair { grid-template-columns: 1fr; }
+      .submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <span class="mark" aria-hidden="true">K</span>
+      <p class="product">KeySwitch Pro</p>
+      <div class="language" aria-label="ภาษา / Language">
+        <button type="button" data-language="th" lang="th" aria-label="ภาษาไทย" aria-pressed="true">TH</button>
+        <button type="button" data-language="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+      </div>
+    </header>
+    <section class="card" aria-labelledby="heading">
+      <h1 id="heading" data-text="heading">รายงานปัญหาหรือเสนอแนะ</h1>
+      <p class="description" data-text="intro">เลือกหมวดแล้วเล่าสิ่งที่พบหรืออยากให้ปรับปรุง ทีม KeySwitch Pro จะได้รับทางอีเมล</p>
+
+      <form id="feedback" method="post" action="https://api.web3forms.com/submit" enctype="multipart/form-data" accept-charset="UTF-8">
+        <input type="hidden" name="access_key" value="1d65cd5f-0a9f-40a8-b820-6ede626cdff5">
+        <input type="hidden" name="from_name" value="KeySwitch Pro">
+        <input type="hidden" name="subject" value="KeySwitch Pro feedback">
+        <input type="hidden" name="version" value="">
+        <input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off">
+
+        <div class="field">
+          <label for="category" data-text="category">หมวด</label>
+          <select id="category" name="category" required>
+            <option value="typing" data-text="typing">แก้คำและสลับภาษา</option>
+            <option value="dictionary" data-text="dictionary">คลังคำและคำศัพท์</option>
+            <option value="ux" data-text="ux">การใช้งานและหน้าตา</option>
+            <option value="update" data-text="update">การติดตั้งและอัปเดต</option>
+            <option value="other" data-text="other">เรื่องอื่น ๆ</option>
+          </select>
+          <p class="meta" id="version-note" hidden></p>
+        </div>
+
+        <div class="pair">
+          <div class="field">
+            <label for="name" data-text="name">ชื่อ</label>
+            <input id="name" name="name" type="text" maxlength="100" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="email" data-text="email">อีเมลสำหรับติดต่อกลับ</label>
+            <input id="email" name="email" type="email" maxlength="254" autocomplete="email" required>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="message" data-text="message">ข้อความ</label>
+          <textarea id="message" name="message" maxlength="4000" rows="5" required aria-describedby="privacy"></textarea>
+        </div>
+
+        <p class="privacy" id="privacy" data-text="privacy">ชื่อ อีเมล และข้อมูลในฟอร์มจะส่งผ่าน Web3Forms เมื่อกดส่ง กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง</p>
+        <button class="submit" type="submit" id="send" data-text="send">ส่งข้อความ</button>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      const text = {
+        th: {
+          heading: "รายงานปัญหาหรือเสนอแนะ",
+          intro: "เลือกหมวดแล้วเล่าสิ่งที่พบหรืออยากให้ปรับปรุง ทีม KeySwitch Pro จะได้รับทางอีเมล",
+          category: "หมวด",
+          typing: "แก้คำและสลับภาษา",
+          dictionary: "คลังคำและคำศัพท์",
+          ux: "การใช้งานและหน้าตา",
+          update: "การติดตั้งและอัปเดต",
+          other: "เรื่องอื่น ๆ",
+          name: "ชื่อ",
+          email: "อีเมลสำหรับติดต่อกลับ",
+          message: "ข้อความ",
+          privacy: "ชื่อ อีเมล และข้อมูลในฟอร์มจะส่งผ่าน Web3Forms เมื่อกดส่ง กรุณาเว้นรหัสผ่านและข้อมูลส่วนตัวที่ไม่เกี่ยวข้อง",
+          send: "ส่งข้อความ",
+          sending: "กำลังส่ง…",
+          sent: "ส่งข้อความแล้ว ขอบคุณที่ช่วยปรับปรุง KeySwitch Pro",
+          failed: "ส่งข้อความไม่สำเร็จ กรุณาลองอีกครั้ง",
+          limited: "ระบบรับรายงานจำกัดจำนวนการส่งชั่วคราว กรุณาลองใหม่ภายหลัง",
+          network: "ยืนยันผลการส่งไม่ได้ กรุณาตรวจการเชื่อมต่อแล้วลองอีกครั้ง",
+          timeout: "ยังไม่ได้รับการยืนยันผลการส่ง กรุณาตรวจการเชื่อมต่อก่อนลองอีกครั้ง",
+          required: "กรุณากรอกชื่อ อีเมล และข้อความให้ครบ",
+          version: "เวอร์ชันจากโปรแกรม"
+        },
+        en: {
+          heading: "Report a problem or share feedback",
+          intro: "Choose a category and tell the KeySwitch Pro team what happened or what you’d like to improve.",
+          category: "Category",
+          typing: "Corrections and layout switching",
+          dictionary: "Dictionary and vocabulary",
+          ux: "Appearance and usability",
+          update: "Installation and updates",
+          other: "Other feedback",
+          name: "Name",
+          email: "Reply email",
+          message: "Message",
+          privacy: "Your name, email and form details are sent through Web3Forms when you submit. Leave out passwords and unrelated personal information.",
+          send: "Send feedback",
+          sending: "Sending…",
+          sent: "Feedback sent. Thanks for helping improve KeySwitch Pro.",
+          failed: "Could not send your feedback. Please try again.",
+          limited: "The service is temporarily limiting submissions. Please try again later.",
+          network: "Could not confirm delivery. Check your connection and try again.",
+          timeout: "The submission could not be confirmed in time. Check your connection before trying again.",
+          required: "Please enter a name, email address and message.",
+          version: "App version"
+        }
+      };
+
+      const parameters = new URLSearchParams(location.search);
+      const categories = ["typing", "dictionary", "ux", "update", "other"];
+      const requestedCategory = parameters.get("category");
+      const initialCategory = categories.includes(requestedCategory) ? requestedCategory : "typing";
+      const requestedVersion = parameters.get("version") || "";
+      const version = requestedVersion.length <= 24 && /^v?\d{1,4}\.\d{1,4}\.\d{1,4}$/.test(requestedVersion)
+        ? requestedVersion.replace(/^v/, "") : "";
+      const form = document.getElementById("feedback");
+      const category = document.getElementById("category");
+      const button = document.getElementById("send");
+      const status = document.getElementById("status");
+      const versionNote = document.getElementById("version-note");
+      const languageButtons = document.querySelectorAll("[data-language]");
+      let language = parameters.get("lang") === "en" ? "en" : "th";
+      let submitting = false;
+      let statusKey = "";
+      category.value = initialCategory;
+
+      function refresh() {
+        const strings = text[language];
+        document.documentElement.lang = language;
+        document.title = strings.heading + " · KeySwitch Pro";
+        for (const element of document.querySelectorAll("[data-text]")) {
+          element.textContent = strings[element.dataset.text];
+        }
+        for (const control of languageButtons) {
+          control.setAttribute("aria-pressed", String(control.dataset.language === language));
+        }
+        if (version) {
+          versionNote.hidden = false;
+          versionNote.textContent = strings.version + " " + version;
+        }
+        button.textContent = strings[submitting ? "sending" : "send"];
+        status.textContent = statusKey ? strings[statusKey] : "";
+      }
+
+      function show(kind, key) {
+        statusKey = key;
+        status.dataset.kind = kind;
+        status.textContent = key ? text[language][key] : "";
+      }
+
+      for (const control of languageButtons) {
+        control.addEventListener("click", () => {
+          language = control.dataset.language;
+          refresh();
+        });
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (submitting) return;
+
+        const data = new FormData(form);
+        for (const field of ["name", "email", "message"]) {
+          const value = String(data.get(field) || "").trim();
+          if (!value) {
+            show("error", "required");
+            form.elements[field].focus();
+            return;
+          }
+          data.set(field, value);
+        }
+        const topic = categories.includes(category.value) ? category.value : "other";
+        data.set("subject", "[KeySwitch Pro] " + text[language][topic]);
+        data.set("category", text[language][topic]);
+        if (version) data.set("version", version);
+        else data.delete("version");
+
+        submitting = true;
+        button.disabled = true;
+        button.textContent = text[language].sending;
+        form.setAttribute("aria-busy", "true");
+        show("", "");
+        const controller = new AbortController();
+        const deadline = setTimeout(() => controller.abort(), 15000);
+
+        try {
+          const response = await fetch(form.action, {
+            method: "POST",
+            headers: { Accept: "application/json" },
+            body: data,
+            signal: controller.signal
+          });
+          const result = await response.json().catch(() => null);
+          if (response.ok && result?.success === true) {
+            form.reset();
+            category.value = topic;
+            show("success", "sent");
+          } else {
+            show("error", response.status === 429 ? "limited" : "failed");
+          }
+        } catch (error) {
+          show("error", error.name === "AbortError" ? "timeout" : "network");
+        } finally {
+          clearTimeout(deadline);
+          submitting = false;
+          button.disabled = false;
+          form.removeAttribute("aria-busy");
+          button.textContent = text[language].send;
+        }
+      });
+
+      refresh();
+    })();
+  </script>
+</body>
+</html>
